@@ -1,0 +1,329 @@
+<!doctype html>
+<html lang="ro">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Raport de vizită</title>
+<link rel="icon" href="data:,">
+<style>
+  :root { --ink: #1d2430; --soft: #5b6472; --line: #e2dcd2; --paper: #faf8f4; --card: #fff; --accent: #f89d35; --accent-ink: #8a4b00; --rec: #b3261e; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 16px/1.5 "Segoe UI", system-ui, sans-serif; color: var(--ink); background: var(--paper); }
+  header { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 20px; padding: 12px 20px; border-bottom: 1px solid var(--line); background: var(--card); }
+  h1 { font-size: 18px; margin: 0; letter-spacing: -.01em; }
+  h1 span { color: var(--soft); font-weight: 400; }
+  header label { margin-left: auto; font-size: 14px; color: var(--soft); }
+  button, input, select, textarea { font: inherit; color: inherit; }
+  button { cursor: pointer; background: var(--card); border: 1px solid var(--line); border-radius: 6px; padding: 8px 14px; }
+  button:hover:not(:disabled) { border-color: var(--soft); }
+  button:disabled { cursor: default; opacity: .5; }
+  button[aria-pressed="true"] { border-color: var(--ink); background: var(--ink); color: #fff; }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  main { max-width: 620px; margin: 0 auto; padding: 18px 20px 64px; }
+  main[hidden] { display: none; }
+  .muted { color: var(--soft); font-size: 14px; }
+  .practice { font-size: 13px; color: var(--accent-ink); background: #fff7ec; border: 1px solid #f3dcbb; border-radius: 6px; padding: 6px 10px; margin: 0 0 16px; }
+  #say { font-size: 20px; line-height: 1.35; margin: 0 0 16px; min-height: 54px; }
+  .talk { display: flex; align-items: center; gap: 16px; }
+  #mic { width: 96px; height: 96px; flex: none; border-radius: 50%; border: 3px solid var(--accent); background: var(--card); font-weight: 600; font-size: 14px; line-height: 1.2; padding: 6px; }
+  #mic[aria-pressed="true"] { border-color: var(--rec); background: var(--rec); color: #fff; animation: pulse 1.4s ease-in-out infinite; }
+  @keyframes pulse { 50% { box-shadow: 0 0 0 10px rgba(179, 38, 30, .15); } }
+  @media (prefers-reduced-motion: reduce) { #mic[aria-pressed="true"] { animation: none; } }
+  textarea { width: 100%; margin-top: 4px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 6px; background: var(--card); resize: vertical; }
+  .typed { margin: 16px 0 0; }
+  .typed .row { display: flex; align-items: center; gap: 12px; margin-top: 8px; }
+  form { margin: 24px 0 0; display: grid; grid-template-columns: 1fr 1fr; gap: 12px 16px; background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 16px; }
+  form div { min-width: 0; }
+  form label { display: flex; justify-content: space-between; gap: 8px; font-size: 13px; color: var(--soft); }
+  form label small { color: var(--accent-ink); font-size: 12px; }
+  form input, form select { width: 100%; padding: 8px 10px; border: 1px solid var(--line); border-radius: 6px; background: var(--card); }
+  form .auto { border-color: var(--accent); box-shadow: inset 3px 0 0 var(--accent); }
+  .manual { margin: 16px 0 0; border: 1px dashed var(--soft); border-radius: 8px; padding: 12px 16px; }
+  .manual h2 { font-size: 14px; margin: 0 0 4px; }
+  .manual ul { margin: 0; padding-left: 18px; color: var(--soft); font-size: 14px; }
+  #med { margin: 8px 0 0; font-weight: 600; color: var(--accent-ink); }
+  #med[hidden] { display: none; }
+  .actions { display: flex; gap: 10px; margin: 18px 0 0; }
+  .primary { background: var(--ink); border-color: var(--ink); color: #fff; font-weight: 600; }
+  .warn { margin: 16px 0 0; padding: 10px 14px 10px 32px; border: 1px solid #e7b9b5; border-radius: 8px; background: #fdf3f2; color: #7a1c16; }
+  .warn[hidden] { display: none; }
+  .send { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin: 0 0 12px; }
+  h2 { font-size: 20px; margin: 0 0 12px; letter-spacing: -.01em; }
+  table { border-collapse: collapse; width: 100%; background: var(--card); border: 1px solid var(--line); margin: 12px 0 24px; }
+  th, td { padding: 8px 10px; border-bottom: 1px solid var(--line); text-align: left; font-size: 14px; }
+  th { font-weight: 600; color: var(--soft); font-size: 13px; }
+  .num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  td button { padding: 2px 8px; font-size: 13px; }
+  input[type=month] { padding: 6px 8px; border: 1px solid var(--line); border-radius: 6px; background: var(--card); }
+  @media (max-width: 520px) { form { grid-template-columns: 1fr; } }
+  @media print { /* the open view as a sheet of paper or a PDF: no controls */
+    body { background: #fff; }
+    nav, #print, .talk, .typed, .actions, .send, #say, td button, body[data-view="rezumat"] header label { display: none; }
+    main { max-width: none; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <h1>Raport de vizită <span id="org"></span></h1>
+  <nav aria-label="Vederi">
+    <button type="button" data-view="vizita" aria-pressed="true">Vizită</button>
+    <button type="button" data-view="rezumat" aria-pressed="false">Rezumat</button>
+  </nav>
+  <button type="button" id="print">Tipărește / PDF</button>
+  <label>Cine sunteți <select id="staff"></select></label>
+</header>
+
+<main id="vizita">
+  <p class="practice">Date de exercițiu. Nu introduceți pacienți reali.</p>
+  <p id="say" role="status" aria-live="polite"></p>
+  <div class="talk">
+    <button type="button" id="mic" aria-pressed="false">Apasă și vorbește</button>
+    <div class="muted" id="stt">Se verifică recunoașterea vocală…</div>
+  </div>
+  <div class="typed">
+    <label for="text" class="muted">Ce ați spus. Puteți corecta sau scrie aici.</label>
+    <textarea id="text" rows="3" autocomplete="off" spellcheck="false"></textarea>
+    <div class="row"><button type="button" id="fill">Completează fișa</button></div>
+  </div>
+  <form id="form" autocomplete="off"></form>
+  <ul id="warn" class="warn" role="status" aria-live="polite" hidden></ul>
+  <section class="manual" aria-labelledby="manual-h">
+    <h2 id="manual-h">Se completează de mână, în fișa pacientului</h2>
+    <ul id="manual"></ul>
+    <p id="med" hidden>Ați pomenit ceva medical. Asistentul nu notează date medicale: treceți-le de mână în fișă.</p>
+  </section>
+  <div class="actions">
+    <button type="button" id="save" class="primary" disabled>Salvează vizita</button>
+    <button type="button" id="reset">Ia-o de la capăt</button>
+  </div>
+  <datalist id="places"></datalist>
+</main>
+
+<main id="rezumat" hidden>
+  <p class="practice">Date de exercițiu. Nu introduceți pacienți reali.</p>
+  <h2>Rezumat</h2>
+  <label class="muted">Luna <input type="month" id="month"></label>
+  <div id="sum"></div>
+  <div class="send"><button type="button" id="mail" hidden>Trimite rezumatul pe e-mail</button><span id="mailnote" class="muted" role="status"></span></div>
+  <p class="muted">Vizitele se păstrează pe acest calculator. Propozițiile spuse nu se păstrează.</p>
+</main>
+
+<script src="config.js"></script>
+<script src="extract.js"></script>
+<script>
+const $ = (s) => document.querySelector(s);
+// Staff names, localities and whatever was said all pass through here before they reach innerHTML.
+const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const pad = (n) => String(n).padStart(2, '0');
+const isoToday = () => { const d = new Date(); return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`; };
+const opts = () => ({ cfg: FORM, today: new Date() });
+const FIELDS = [
+  { k: 'pacient', label: 'Pacient (număr)', attrs: 'type="text" inputmode="numeric" maxlength="80"' },
+  { k: 'data', label: 'Ziua', attrs: 'type="date"' },
+  { k: 'start', label: 'Ora de început', attrs: 'type="time"' },
+  { k: 'end', label: 'Ora de sfârșit', attrs: 'type="time"' },
+  { k: 'durata', label: 'Durata (minute)', attrs: 'type="number" min="0" max="1440" step="1"', num: true },
+  { k: 'tip', label: 'Tipul vizitei', select: true },
+  { k: 'loc', label: 'Localitate', attrs: 'type="text" list="places" maxlength="80"' },
+  { k: 'km', label: 'Kilometri', attrs: 'type="number" min="0" step="1"', num: true },
+  { k: 'insotitor', label: 'Însoțitor', attrs: 'type="text" maxlength="80"' },
+];
+const TAG = { spus: 'din propoziție', calculat: 'calculat', implicit: 'implicit' };
+const START = 'Apăsați butonul și spuneți într-o propoziție la cine ați fost, când și cât a durat.';
+const typeLabel = (id) => (FORM.types.find((t) => t.id === id) || { label: id || '' }).label;
+const span = (m) => (m >= 60 ? `${Math.floor(m / 60)} h${m % 60 ? ' ' + (m % 60) + ' min' : ''}` : `${m} min`);
+
+let state = { staff: FORM.staff[0], visits: [] };
+let old = []; // visits the earlier version of this page kept in the browser
+try {
+  const s = JSON.parse(localStorage.getItem('o3') || '{}');
+  if (FORM.staff.includes(s.staff)) state.staff = s.staff;
+  if (Array.isArray(s.visits)) old = s.visits.filter((v) => v && typeof v === 'object');
+} catch (e) { /* a damaged store starts empty */ }
+const persist = () => localStorage.setItem('o3', JSON.stringify(old.length ? { staff: state.staff, visits: old } : { staff: state.staff }));
+const call = (path, method, body) => fetch(path, { method, headers: body ? { 'Content-Type': 'application/json' } : {}, body: body ? JSON.stringify(body) : undefined });
+
+// Saved visits live in server.py's file on this computer. Those the earlier version kept in this browser move over
+// once: each is forgotten here only after the server has it.
+async function load() {
+  try {
+    for (const v of old.slice()) {
+      const { id, ...rec } = v;
+      if ((await call('visits', 'POST', rec)).ok) { old.splice(old.indexOf(v), 1); persist(); }
+    }
+    state.visits = (await (await call('visits')).json()).visits;
+  } catch (e) { $('#say').textContent = 'Vizitele salvate nu au putut fi citite. Reporniți programul.'; return; }
+  render();
+  if (!$('#rezumat').hidden) renderSummary();
+}
+
+// The visit being filled in: values, where each came from, and the question that is open.
+let cur, warned = '';
+const fresh = () => { cur = { v: { data: isoToday() }, src: { data: 'implicit' }, medical: false, pending: null, touched: false }; };
+const empty = (k) => cur.v[k] == null || cur.v[k] === '';
+const put = (k, val, src) => { cur.v[k] = val; cur.src[k] = src; };
+
+function build() {
+  $('#org').textContent = '· ' + FORM.org;
+  $('#staff').innerHTML = FORM.staff.map((s) => `<option${s === state.staff ? ' selected' : ''}>${esc(s)}</option>`).join('');
+  $('#places').innerHTML = FORM.places.map((p) => `<option value="${esc(p)}">`).join('');
+  $('#manual').innerHTML = FORM.manual.map((m) => `<li>${esc(m)}</li>`).join('');
+  $('#form').innerHTML = FIELDS.map((f) => `<div><label for="f-${f.k}">${f.label}<small id="t-${f.k}"></small></label>${f.select
+    ? `<select id="f-${f.k}" data-k="${f.k}"><option value=""></option>${FORM.types.map((t) => `<option value="${esc(t.id)}">${esc(t.label)}</option>`).join('')}</select>`
+    : `<input id="f-${f.k}" data-k="${f.k}" ${f.attrs}>`}</div>`).join('');
+  $('#month').value = isoToday().slice(0, 7);
+}
+
+function render() {
+  for (const f of FIELDS) {
+    const el = $('#f-' + f.k), val = empty(f.k) ? '' : String(cur.v[f.k]), tag = empty(f.k) ? '' : TAG[cur.src[f.k]] || '';
+    if (el.value !== val) el.value = val;
+    $('#t-' + f.k).textContent = tag;
+    el.classList.toggle('auto', !!tag);
+  }
+  const miss = FORM.required.filter(empty);
+  cur.pending = cur.touched && miss.length ? miss[0] : null;
+  $('#say').textContent = !cur.touched ? START : cur.pending ? FORM.ask[cur.pending] : 'Fișa este gata. Verificați câmpurile, apoi apăsați „Salvează vizita”.';
+  $('#med').hidden = !cur.medical;
+  $('#save').disabled = miss.length > 0 || empty('data');
+  // Values that do not fit each other, the calendar or a saved visit. A warning only: the person decides.
+  const warns = cur.touched ? Extract.check(cur.v, { today: new Date(), limits: FORM.limits, visits: state.visits, staff: state.staff }) : [];
+  const list = warns.map((w) => `<li>${esc(w.msg)}</li>`).join('');
+  if (list !== warned) { warned = list; $('#warn').innerHTML = list; } // written only when it changes, so a screen reader says it once
+  $('#warn').hidden = !list;
+}
+
+// A full sentence fills every field it mentions. A short reply fills the field the assistant asked about.
+function submitText() {
+  const text = $('#text').value.trim();
+  if (!text) return;
+  cur.touched = true;
+  const r = Extract.parse(text, opts());
+  for (const f of FIELDS) if (r.fields[f.k] != null && cur.src[f.k] !== 'manual') put(f.k, r.fields[f.k], r.src[f.k] || 'spus');
+  if (r.fields.nou && empty('pacient')) put('pacient', 'nou', 'spus');
+  cur.medical = cur.medical || r.medical;
+  if (cur.pending && empty(cur.pending)) {
+    const a = Extract.answer(cur.pending, text, opts());
+    if (a != null) put(cur.pending, a, 'spus');
+  }
+  Extract.derive(cur.v, cur.src);
+  render();
+}
+
+async function saveVisit() {
+  const rec = { staff: state.staff };
+  for (const f of FIELDS) rec[f.k] = empty(f.k) ? null : f.num ? +cur.v[f.k] : cur.v[f.k]; // only these fields are kept, never the sentence
+  $('#save').disabled = true; // one press, one visit
+  let res = null;
+  try { res = await call('visits', 'POST', rec); } catch (e) { /* the server is not reachable */ }
+  if (!res || !res.ok) { render(); $('#say').textContent = 'Vizita nu a putut fi salvată. Fișa a rămas completată: încercați din nou.'; return; }
+  state.visits.push({ id: (await res.json()).id, ...rec });
+  fresh(); $('#text').value = ''; render();
+  $('#say').textContent = 'Vizita a fost salvată. Partea medicală se completează de mână, în fișa pacientului.';
+}
+
+// The summary as plain rows. The screen, the printed sheet and the e-mail all show these same rows.
+function summaryTables() {
+  const month = $('#month').value, day = (d) => new Date(d + 'T00:00').toLocaleDateString('ro-RO', { day: 'numeric', month: 'short' });
+  const list = state.visits.filter((r) => !month || String(r.data).startsWith(month)).sort((a, b) => (b.data + (b.start || '')).localeCompare(a.data + (a.start || '')));
+  return { month, ids: list.map((r) => r.id), tables: !list.length ? [] : [
+    { title: 'Pe fiecare membru al echipei', head: ['Cine', 'Vizite', 'Timp', 'Km'], rows: Extract.summary(state.visits, month).map((r) => [r.staff, r.visits, span(r.minutes), r.km]) },
+    { title: 'Vizitele lunii', head: ['Ziua', 'Ora', 'Pacient', 'Tip', 'Durata', 'Cine'],
+      rows: list.map((r) => [day(r.data), r.start || '', r.pacient == null ? '' : r.pacient, typeLabel(r.tip), r.durata == null ? '' : span(r.durata), r.staff]) },
+  ] };
+}
+
+const NUM = ['Vizite', 'Timp', 'Km', 'Durata']; // columns set to the right
+function renderSummary() {
+  const s = summaryTables(), cls = (h) => (NUM.includes(h) ? ' class="num"' : '');
+  $('#sum').innerHTML = !s.tables.length ? '<p class="muted">Nicio vizită în această lună.</p>' : s.tables.map((t, n) => `
+    <table><caption class="muted" style="text-align:left;padding:0 0 6px">${esc(t.title)}</caption>
+      <tr>${t.head.map((h) => `<th${cls(h)}>${esc(h)}</th>`).join('')}${n ? '<th></th>' : ''}</tr>
+      ${t.rows.map((r, i) => `<tr>${r.map((c, j) => `<td${cls(t.head[j])}>${esc(c)}</td>`).join('')}${n ? `<td><button type="button" data-del="${+s.ids[i]}">Șterge</button></td>` : ''}</tr>`).join('')}</table>`).join('');
+  $('#mail').hidden = !mailTo || !s.tables.length;
+}
+
+// The address is fixed in the server's settings. The person sees it and confirms before anything leaves this computer.
+let mailTo = null;
+async function sendMail() {
+  const s = summaryTables(), b = $('#mail'), note = $('#mailnote');
+  if (!s.tables.length || !confirm(`Trimit rezumatul${s.month ? ' lunii ' + s.month : ''} la ${mailTo}?`)) return;
+  b.disabled = true; note.textContent = 'Se trimite…';
+  let sent = false;
+  try { sent = (await call('mail', 'POST', { month: s.month, note: $('.practice').textContent, tables: s.tables })).ok; } catch (e) { /* the server is not reachable */ }
+  b.disabled = false; note.textContent = sent ? `Trimis la ${mailTo}.` : 'E-mailul nu a putut fi trimis. Rezumatul se poate tipări.';
+}
+
+function view(name) {
+  document.body.dataset.view = name; // the printed summary leaves out "Cine sunteți"
+  for (const b of document.querySelectorAll('nav button')) b.setAttribute('aria-pressed', b.dataset.view === name);
+  $('#vizita').hidden = name !== 'vizita'; $('#rezumat').hidden = name !== 'rezumat';
+  if (name === 'rezumat') renderSummary();
+}
+
+// Microphone: record in the browser, transcribe on this computer through server.py.
+let rec = null, stream = null, chunks = [], limit = 0, sttLabel = '';
+const micState = (on, busy) => { const b = $('#mic'); b.setAttribute('aria-pressed', on); b.disabled = busy; b.textContent = busy ? 'Transcriu…' : on ? 'Ascult… apăsați când ați terminat' : 'Apasă și vorbește'; };
+async function send(blob) {
+  try {
+    const r = await fetch('transcribe', { method: 'POST', body: blob, headers: { 'Content-Type': blob.type || 'application/octet-stream', 'X-Hint': encodeURIComponent(FORM.hint) } });
+    const j = await r.json();
+    if (!r.ok) throw new Error(j.error);
+    $('#stt').textContent = `${sttLabel} Ultima propoziție: ${String(j.seconds).replace('.', ',')} s.`;
+    if (!j.text) { $('#say').textContent = 'Nu am auzit nimic. Încercați din nou sau scrieți mai jos.'; return; }
+    $('#text').value = j.text;
+    submitText();
+  } catch (e) {
+    $('#say').textContent = 'Transcrierea nu a mers. Scrieți propoziția mai jos.';
+  }
+}
+async function mic() {
+  if (rec) { rec.stop(); return; }
+  try { stream = await navigator.mediaDevices.getUserMedia({ audio: true }); } catch (e) { $('#say').textContent = 'Microfonul nu este disponibil. Scrieți propoziția mai jos.'; return; }
+  chunks = []; rec = new MediaRecorder(stream);
+  rec.ondataavailable = (e) => chunks.push(e.data);
+  rec.onstop = async () => {
+    clearTimeout(limit); stream.getTracks().forEach((t) => t.stop());
+    const blob = new Blob(chunks, { type: rec.mimeType }); rec = null;
+    micState(false, true); await send(blob); micState(false, false);
+  };
+  rec.start(); micState(true, false);
+  limit = setTimeout(() => rec && rec.stop(), 60000); // a forgotten recording stops after a minute
+}
+fetch('health').then((r) => r.json()).then((h) => {
+  sttLabel = `Vocea este transcrisă pe acest calculator (${h.model}, ${h.device === 'cuda' ? 'placa video' : 'procesor'}). Nu se salvează și nu pleacă nicăieri.`;
+  $('#stt').textContent = sttLabel;
+  mailTo = h.mail_to;
+  $('#mailnote').textContent = mailTo ? '' : 'Trimiterea pe e-mail nu este configurată pe acest calculator.';
+  if (!$('#rezumat').hidden) renderSummary();
+}).catch(() => { $('#mic').disabled = true; $('#stt').textContent = 'Recunoașterea vocală nu rulează. Puteți scrie propoziția mai jos.'; });
+
+document.addEventListener('click', (ev) => {
+  const b = ev.target.closest('button');
+  if (!b) return;
+  if (b.dataset.view) view(b.dataset.view);
+  else if (b.id === 'mic') mic();
+  else if (b.id === 'fill') submitText();
+  else if (b.id === 'save') saveVisit();
+  else if (b.id === 'reset') { fresh(); $('#text').value = ''; render(); }
+  else if (b.id === 'print') window.print();
+  else if (b.id === 'mail') sendMail();
+  else if (b.dataset.del && confirm('Ștergeți această vizită?')) call('visits/' + +b.dataset.del, 'DELETE').then(load, load);
+});
+$('#form').addEventListener('input', (ev) => {
+  const k = ev.target.dataset.k;
+  if (!k) return;
+  cur.touched = true;
+  if (ev.target.value === '') { delete cur.v[k]; delete cur.src[k]; } else put(k, ev.target.value, 'manual');
+  Extract.derive(cur.v, cur.src);
+  render();
+});
+$('#staff').addEventListener('change', (ev) => { state.staff = ev.target.value; persist(); render(); });
+$('#month').addEventListener('change', () => { if (mailTo) $('#mailnote').textContent = ''; renderSummary(); });
+$('#text').addEventListener('keydown', (ev) => { if (ev.key === 'Enter' && !ev.shiftKey) { ev.preventDefault(); submitText(); } });
+
+build(); fresh(); render(); load();
+</script>
+</body>
+</html>
